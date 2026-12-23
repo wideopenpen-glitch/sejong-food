@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정부세종청사 근처 맛집 20</title>
+<meta name="description" content="정부세종청사 중심부에서 가까운 순으로 정리한 식당 20곳. 종류별로 고르고 지도로 바로 이동할 수 있습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f3;--card:#fff;--ink:#18251d;--sub:#55655b;--line:#d5ded6;--accent:#1f6b43;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111814;--card:#19231d;--ink:#e8efe9;--sub:#a3b3a8;--line:#2f3d34;--accent:#7cc79b;--on:#0e1a13}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:48px 20px 64px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.25;letter-spacing:-.02em;margin:0 0 10px}
+.lead{margin:0 0 28px;color:var(--sub);max-width:36em}
+.tools{display:grid;gap:12px;margin-bottom:16px}
+input{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:.94rem;min-height:40px;padding:6px 15px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#count{margin:0 0 8px;color:var(--sub);font-size:.94rem}
+ol{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+li{display:grid;grid-template-columns:92px 1fr;gap:4px 20px;padding:20px}
+li+li{border-top:1px solid var(--line)}
+.dist{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;font-size:1.1rem}
+h2{font-size:1.18rem;line-height:1.4;margin:0}
+h2 span{font-size:.9rem;font-weight:400;color:var(--sub);margin-left:8px}
+li p{margin:4px 0 0}
+.meta{color:var(--sub);font-size:.94rem}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px}
+a{color:var(--accent);text-underline-offset:3px}
+.links a{padding:5px 0}
+footer{margin-top:24px;color:var(--sub);font-size:.9rem}
+footer p{margin:0 0 6px}
+@media(max-width:560px){.wrap{padding-top:32px}li{grid-template-columns:1fr;padding:18px 16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>정부세종청사 근처 맛집 20</h1>
+<p class="lead">청사 중심부에서 가까운 순서입니다. 거리는 직선거리 근사치라서, 실제로 걷는 거리는 더 깁니다.</p>
+<div class="tools">
+<input id="q" type="search" aria-label="식당 검색" placeholder="식당 이름, 메뉴, 주소로 검색">
+<div class="chips" id="chips" role="group" aria-label="음식 종류"></div>
+</div>
+<p id="count" aria-live="polite"></p>
+<ol id="list"></ol>
+<noscript><p>목록을 보려면 자바스크립트를 켜 주세요.</p></noscript>
+<footer>
+<p>2026년 12월 23일 기준. 장소 정보 출처: Google Maps</p>
+<p>휴무일과 메뉴는 바뀔 수 있으니 방문 전에 지도나 전화로 확인하세요.</p>
+</footer>
+</main>
+<script>
+// 식당을 추가하거나 고치려면 이 목록만 수정하세요. 거리순 정렬은 자동입니다.
+const PLACES = [
+ {name:"밥꽃한상", type:"한식", menu:"떡갈비, 잡채가 나오는 1인 한상차림", addr:"도움8로 91", off:"일요일", tel:"044-865-0696", lat:36.504197, lng:127.271632, id:"ChIJWUknSgDLejURNL44aXXsTpo"},
+ {name:"밥상차려주는집", type:"한식", menu:"갈비찜, 보쌈, 낙지볶음 등 한정식", addr:"가름로 232 세종비지니스센터 A320", tel:"044-866-5133", lat:36.495573, lng:127.264747, id:"ChIJp4eu-WjLejUR28HIxLmkfCM"},
+ {name:"삼백집 세종청사점", type:"한식", menu:"콩나물국밥", addr:"다솜1로 115", tel:"044-863-0302", lat:36.508466, lng:127.257127, id:"ChIJ488bG2_LejURuOjzvHSGYEs"},
+ {name:"옥된장 세종어진점", type:"한식", menu:"된장전골, 된장찌개", addr:"한누리대로 499, 105·106호", tel:"044-864-7444", lat:36.508099, lng:127.261109, id:"ChIJYzOISwDLejURe4CC3iJj5X0"},
+ {name:"이태리샤브칼국수 세종청사점", type:"한식", menu:"샤브샤브, 칼국수, 볶음밥", addr:"절재로 172, 302호", off:"토요일", lat:36.508207, lng:127.260220, id:"ChIJ1XiX4FjLejURetUDxB_HsY0"},
+ {name:"르가든블루", type:"양식", menu:"연어 스테이크, 뚝배기 파스타, 피자", addr:"한누리대로 411 KT&G세종타워A 1층", off:"토·일요일", lat:36.501150, lng:127.258821, id:"ChIJxU5OIQfLejUR7XUNUhY1IPI"},
+ {name:"더 키친 우와", type:"양식", menu:"생면 파스타, 라자냐", addr:"한누리대로 411 AK몰 3층 302호", off:"일요일", tel:"044-960-5260", lat:36.501241, lng:127.258690, id:"ChIJh9eFUbLLejUR6ibRVKYU18c"},
+ {name:"타논55 세종점", type:"아시안", menu:"팟타이, 태국식 쌀국수, 커리", addr:"도움1로 7", off:"일요일", lat:36.500255, lng:127.258436, id:"ChIJk8lZ0dDLejURkyOaypVO9cc"},
+ {name:"자유의언덕 어진점", type:"일식", menu:"연어덮밥, 돈가스, 카레", addr:"가름로 232", off:"토·일요일", lat:36.495385, lng:127.265161, id:"ChIJ78qltljLejUR4fpqBWR7RD8"},
+ {name:"하인선생 세종점", type:"중식", menu:"북경오리, 탕수육, 코스 요리", addr:"다솜로 50 어뮤즈스퀘어 C동 2층", tel:"044-866-8812", lat:36.494618, lng:127.259743, id:"ChIJ1ztmNWLLejURMRc8oDPBYFc"},
+ {name:"고기명작 세종도담점", type:"고기", menu:"돼지고기 구이 (직원이 구워 줌)", addr:"도담동 677, 109호", lat:36.514968, lng:127.257937, id:"ChIJYxOiBgDLejUR3W4NDf102ng"},
+ {name:"음오아 고기집", type:"고기", menu:"구워서 내주는 목살·삼겹살, 고기 볶음밥 (저녁 영업)", addr:"도담동 다옴프라자 107호", off:"일요일", lat:36.513804, lng:127.259628, id:"ChIJy-iWmPDLejURs7peeijIIvA"},
+ {name:"한마음정육식당", type:"고기", menu:"돼지고기 모둠, 점심 제육 메뉴", addr:"다솜1로 151 보석빌딩 1층", tel:"044-868-9939", lat:36.511257, lng:127.255449, id:"ChIJEX30uwbLejURJG2v7Lkkw0g"},
+ {name:"the LANY", type:"중식", menu:"삼선간짜장, 크림새우, 저녁 코스", addr:"갈매로 564", off:"일요일", tel:"044-862-8809", lat:36.513455, lng:127.266790, id:"ChIJg_v7lW_LejURJ7S71Yy1sh0"},
+ {name:"백록국수", type:"한식", menu:"고기국수, 보말국수, 돔베고기", addr:"나성동 811", off:"월요일", lat:36.487850, lng:127.261215, id:"ChIJKXbXLP3LejURScPwbmNOkyg"},
+ {name:"광화문미진 세종점", type:"일식", menu:"메밀국수, 돈가스, 낙지볶음", addr:"한누리대로 194", tel:"044-864-5454", lat:36.482460, lng:127.261218, id:"ChIJ7eVgKiTLejUR91AypYm6hHI"},
+ {name:"성산옥 세종예술의전당점", type:"한식", menu:"평양냉면, 어복쟁반", addr:"나성동 33-1", tel:"044-866-6618", lat:36.486849, lng:127.269564, id:"ChIJN2flBwDLejURk5l4WsdnPJg"},
+ {name:"전주명가콩나물국밥 세종나성점", type:"한식", menu:"콩나물국밥, 황태콩나물국밥 (아침 6시부터)", addr:"한누리대로 287 세종포레뷰 1차 1층", tel:"044-868-1666", lat:36.489747, lng:127.256179, id:"ChIJrd6kl-3LejURD9eBj-jQSHg"},
+ {name:"소담촌 세종점", type:"아시안", menu:"월남쌈·샤브샤브 뷔페", addr:"나성북로 15, 3층", tel:"044-864-9297", lat:36.489731, lng:127.258401, id:"ChIJmebgQJXLejUR9BC5hqqsuRs"},
+ {name:"또바기곰탕", type:"한식", menu:"곰탕, 육개장, 소머리국밥", addr:"노을3로 14 상가동 1층", off:"토요일", tel:"044-905-0405", lat:36.482977, lng:127.259288, id:"ChIJZ9IUh4TLejUR3QCulPmfnng"}
+];
+const BASE = {lat:36.5040, lng:127.2650}; // 청사 중심부(근사)
+const km = p => Math.hypot((p.lat-BASE.lat)*111.0, (p.lng-BASE.lng)*111.32*Math.cos(BASE.lat*Math.PI/180));
+PLACES.forEach(p => p.km = km(p));
+PLACES.sort((a,b) => a.km-b.km);
+
+const $ = id => document.getElementById(id), enc = encodeURIComponent;
+const el = (tag, text, cls) => {const e=document.createElement(tag); if(text) e.textContent=text; if(cls) e.className=cls; return e;};
+const link = (text, href) => {const a=el("a",text); a.href=href; if(href.startsWith("http")){a.target="_blank"; a.rel="noopener";} return a;};
+let type = "전체";
+
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  const hits = PLACES.filter(p => (type==="전체"||p.type===type) && [p.name,p.type,p.menu,p.addr].join(" ").toLowerCase().includes(q));
+  $("count").textContent = hits.length ? `${hits.length}곳` : "맞는 식당이 없습니다. 검색어를 줄이거나 종류를 ‘전체’로 바꿔 보세요.";
+  $("list").hidden = !hits.length;
+  $("list").replaceChildren(...hits.map(p => {
+    const li=el("li"), box=el("div"), h=el("h2",p.name), links=el("div","","links");
+    h.append(el("span",p.type));
+    links.append(link("네이버 지도","https://map.naver.com/p/search/"+enc("세종 "+p.name)),
+                 link("구글 지도",`https://www.google.com/maps/search/?api=1&query=${enc(p.name)}&query_place_id=${p.id}`));
+    if(p.tel) links.append(link(p.tel,"tel:"+p.tel));
+    box.append(h, el("p",p.menu), el("p","세종특별자치시 "+p.addr+(p.off?` / ${p.off} 휴무`:""),"meta"), links);
+    li.append(el("div",p.km.toFixed(1)+"km","dist"), box);
+    return li;
+  }));
+}
+["전체",...new Set(PLACES.map(p=>p.type))].forEach(t => {
+  const b=el("button",t); b.type="button"; b.setAttribute("aria-pressed",t===type);
+  b.onclick=()=>{type=t; [...$("chips").children].forEach(c=>c.setAttribute("aria-pressed",c===b)); render();};
+  $("chips").append(b);
+});
+$("q").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
